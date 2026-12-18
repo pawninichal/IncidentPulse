@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment variables
+.env
+server/.env
+client/.env
+*.local
+
+# Build outputs
+client/dist/
+dist/
+build/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
+server/.mongo-data/
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+build/
+coverage/
+.DS_Store
+.mongo-data/
