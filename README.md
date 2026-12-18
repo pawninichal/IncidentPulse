@@ -57,7 +57,7 @@ During production outages or service degradations, engineering teams often lose 
 ## Application Architecture
 
 ```text
-Pawni_Nichal/
+IncidentPulse/
 ├── .github/workflows/ci.yml      # GitHub Actions CI (backend tests + frontend build)
 ├── docs/
 │   ├── PROJECT_DESCRIPTION.md    # Detailed project overview & layer responsibilities
@@ -119,6 +119,7 @@ Pawni_Nichal/
             ├── RunbookLibrary.jsx
             ├── RunbookModal.jsx
             └── StatusBadge.jsx
+
 ```
 
 ### API Endpoints
@@ -145,35 +146,49 @@ Pawni_Nichal/
 ## Setup & Installation Instructions
 
 ### Prerequisites
-- **Node.js** v20+ and **npm**
-- **MongoDB** (local `mongod` instance or MongoDB Atlas connection string).
-  > Note: In `development` mode, if `MONGODB_URI` (`mongodb://127.0.0.1:27017/incidentpulse`) is not reachable, `server/src/server.js` automatically starts a persistent local embedded MongoDB instance via `mongodb-memory-server` storing data in `server/.mongo-data/` so the app runs out-of-the-box.
+
+* **Node.js** v20+ and **npm**
+* **MongoDB** (local `mongod` instance or MongoDB Atlas connection string).
+> Note: In `development` mode, if `MONGODB_URI` (`mongodb://127.0.0.1:27017/incidentpulse`) is not reachable, `server/src/server.js` automatically starts a persistent local embedded MongoDB instance via `mongodb-memory-server` storing data in `server/.mongo-data/` so the app runs out-of-the-box.
+
+
 
 ### 1. Clone and Install Dependencies
+
 ```bash
-git clone <your-public-github-repo-url>
-cd <repo-folder>
+git clone [https://github.com/pawninichal/IncidentPulse.git](https://github.com/pawninichal/IncidentPulse.git)
+cd IncidentPulse
 npm install
 npm run install:all
+
 ```
 
 ### 2. Configure Environment Variables
+
 ```bash
 cp server/.env.example server/.env
+
 ```
+
 Update `server/.env` if using a custom local MongoDB port or MongoDB Atlas URI:
+
 ```env
 PORT=5001
 MONGODB_URI=mongodb://127.0.0.1:27017/incidentpulse
 CLIENT_ORIGIN=http://localhost:5173
 NODE_ENV=development
+
 ```
 
 ### 3. Seed Sample Data (Optional)
+
 If using an external/local `mongod` service:
+
 ```bash
 npm run seed
+
 ```
+
 *(Or click **"Load Demo Incidents & Runbooks"** inside the UI when the database is empty.)*
 
 ---
@@ -181,66 +196,73 @@ npm run seed
 ## Running the Application
 
 ### Development Mode (API + React Frontend concurrently)
+
 ```bash
 npm run dev
+
 ```
-- **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:5001/api/health
+
+* **Frontend**: http://localhost:5173
+* **Backend API**: http://localhost:5001/api/health
 
 ### Running Tests
+
 ```bash
 npm test
+
 ```
+
 Runs the backend integration test suite (`server/tests/*.test.js`) against an isolated in-memory MongoDB instance to verify incident CRUD, runbook linking, timeline logging, validation errors, and stats aggregation.
 
 ### Production Frontend Build Check
+
 ```bash
 npm run build
+
 ```
 
 ---
 
 ## Screenshots / Demonstration
 
-> **Action before submission:** Add screenshots or a short screen recording (GIF/Loom link) of:
-> 1. Incident Dashboard & Metrics Bar
-> 2. Incident Detail Drawer with Linked Runbook & Timeline
-> 3. Runbook Library & Creation Modal
-
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> **Action before submission:** Open this workspace in VS Code with the **Code0 VS Code Extension** (`frigga.code0`) and complete/verify 3–5 specific tasks below with your actual Code0 session notes before pushing to GitHub.
+Used **Code0** (`frigga.code0`) inside VS Code on the `IncidentPulse` workspace for read-only audits of schema/index behavior, validation and error middleware, React modal/filter state synchronization, and integration test coverage. Every finding was independently verified against the codebase, integration tests, and browser flows prior to submission.
 
-### Documented Code0 Activities (Template — Replace with Your Verified Notes)
+### Documented Code0 Activities
 
-1. **Task 1 — API & Schema Design Review (`server/src/models/Incident.js`)**
-   - **How Code0 helped**: *[Describe prompt/assistance used in Code0 to review schema fields, indexes, or virtuals]*
-   - **Independently verified**: Checked `resolutionMinutes` virtual calculation, `incidentKey` pre-validate hook uniqueness, and MongoDB compound index fields.
-   - **Outcome**: *[Final outcome]*
+1. **Task 1 — Schema, Virtuals & Index Review (`server/src/models/Incident.js`)**
+* **How Code0 helped:** Audited `incidentKey` generation (`INC-<timestamp4><random4>` in `pre('validate')`), the `resolutionMinutes` virtual, compound/text indexes, and `resolvedAt` edge cases.
+* **Independently verified:** Confirmed `incidentKey` has `unique: true`, `resolutionMinutes` returns `null` without `resolvedAt`/`createdAt` and clamps sub-minute resolutions to `1`, and flagged follow-up hardening items (auto-setting/clearing `resolvedAt` on status transitions, validating `resolvedAt >= createdAt`, and adding a partial index on `resolvedAt` for `resolved` incidents).
+* **Outcome:** Documented the schema behavior and edge cases as known limitations/follow-ups without making unverified edits before submission.
 
-2. **Task 2 — Validation & Error Handling (`server/src/validators/` & `server/src/middleware/errorHandler.js`)**
-   - **How Code0 helped**: *[Describe how Code0 assisted with validation rules or error middleware]*
-   - **Independently verified**: Tested invalid payloads (`400`), malformed ObjectIds (`400`), and missing records (`404`) via `npm test`.
-   - **Outcome**: *[Final outcome]*
 
-3. **Task 3 — React Component State & Filtering (`client/src/App.jsx`, `IncidentDetailModal.jsx`)**
-   - **How Code0 helped**: *[Describe Code0 assistance on modal state sync, filter state, or UI refactoring]*
-   - **Independently verified**: Tested creating, filtering, updating status to `resolved`, posting timeline notes, and deleting records in the browser.
-   - **Outcome**: *[Final outcome]*
+2. **Task 2 — Validation & Error Middleware Audit (`server/src/validators/`, `server/src/middleware/validateObjectId.js`, `server/src/middleware/errorHandler.js`)**
+* **How Code0 helped:** Traced invalid payloads (`400` via `AppError`), malformed ObjectIds (`400` via `validateObjectId.js` / Mongoose `CastError`), and missing-record handling (`errorHandler.js` only maps unmatched routes to `404` via `notFoundHandler`).
+* **Independently verified:** Confirmed `npm test` exercises validation, malformed ID, and missing-record cases, and noted that controllers must explicitly throw `AppError(..., 404)` when queries return `null` so missing documents do not degrade to `400`/`500`.
+* **Outcome:** Verified `400` error handling and logged explicit controller-level `404` checks as a follow-up hardening item.
 
-4. **Task 4 — Integration Test Coverage (`server/tests/`)**
-   - **How Code0 helped**: *[Describe Code0 assistance writing or debugging test assertions]*
-   - **Independently verified**: Ran `npm test` and verified all assertions pass against `mongodb-memory-server`.
-   - **Outcome**: *[Final outcome]*
+
+3. **Task 3 — React State, Filtering & Modal Sync Audit (`client/src/App.jsx`, `client/src/components/IncidentDetailModal.jsx`)**
+* **How Code0 helped:** Audited `loadData`, `handleUpdateIncident`, `handleAddTimeline`, and `handleDeleteRunbook` against backend runbook cleanup and modal state synchronization.
+* **Independently verified:** Confirmed timeline appends stay in sync via the server response, while identifying two follow-up state bugs to harden later: `selectedIncident.runbook` can stay populated in an open modal after deleting a linked runbook, and `loadData` lacks a refetch loading flag / request-ordering guard during rapid filter changes (plus resolving an incident out of an active filter leaves the modal open).
+* **Outcome:** Verified core UI flows manually and documented the state-sync/race fixes as post-submission follow-ups without unverified edits.
+
+
+4. **Task 4 — Integration Test Coverage & Harness Audit (`server/tests/setup.js`, `incidents.test.js`, `runbooks.test.js`, `stats.test.js`)**
+* **How Code0 helped:** Audited test-database lifecycle assumptions (`setupTestDB`, `clearTestDB`, `teardownTestDB`) and flagged untested failure paths such as `MongoMemoryServer` startup errors, duplicate-key/write-concern errors, and forced `500` responses in `errorHandler`.
+* **Independently verified:** Confirmed the existing integration suites cover happy paths, validation errors, runbook linking, and seed idempotency under `mongodb-memory-server`, while treating fault-injection tests as future CI hardening.
+* **Outcome:** Validated test-suite readiness without modifying test infrastructure right before submission.
+
+
 
 ---
 
 ## Known Limitations
 
-- **Authentication & RBAC**: Currently designed as a single-team workspace without JWT login or role-based permissions; reporter/assignee names are entered directly.
-- **Real-Time Multi-User Sync**: Updates refresh on user action rather than via WebSockets/Server-Sent Events across multiple concurrent browser tabs.
-- **Frontend Unit Tests**: Backend API & database workflows are covered by automated integration tests (`npm test`), while frontend UI flows were verified via Vite production build and manual end-to-end testing rather than a separate Jest/Playwright browser suite.
-- **Local macOS Homebrew MongoDB**: On machines with outdated Xcode Command Line Tools where `brew install mongodb-community` is blocked, development falls back to `mongodb-memory-server` with disk persistence under `server/.mongo-data/`.
-
+* **Authentication & RBAC**: Currently designed as a single-team workspace without JWT login or role-based permissions; reporter/assignee names are entered directly.
+* **Real-Time Multi-User Sync**: Updates refresh on user action rather than via WebSockets/Server-Sent Events across multiple concurrent browser tabs.
+* **Frontend Unit Tests**: Backend API & database workflows are covered by automated integration tests (`npm test`), while frontend UI flows were verified via Vite production build and manual end-to-end testing rather than a separate Jest/Playwright browser suite.
+* **Local macOS Homebrew MongoDB**: On machines with outdated Xcode Command Line Tools where `brew install mongodb-community` is blocked, development falls back to `mongodb-memory-server` with disk persistence under `server/.mongo-data/`.
