@@ -225,6 +225,12 @@ npm run build
 
 ## Screenshots / Demonstration
 
+<img width="1470" height="956" alt="dashboard" src="https://github.com/user-attachments/assets/8bd2e46c-5835-4582-b775-9eb4058b7b50" />
+
+<img width="1470" height="956" alt="incident-detail" src="https://github.com/user-attachments/assets/059042d7-8b56-4d10-bf82-eecab4c854bb" />
+
+<img width="1470" height="956" alt="runbook-library" src="https://github.com/user-attachments/assets/d9d3e0b8-ee39-45af-abc8-dbfb1a9c2b55" />
+
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
@@ -234,27 +240,27 @@ Used **Code0** (`frigga.code0`) inside VS Code on the `IncidentPulse` workspace 
 ### Documented Code0 Activities
 
 1. **Task 1 — Schema, Virtuals & Index Review (`server/src/models/Incident.js`)**
-* **How Code0 helped:** Audited `incidentKey` generation (`INC-<timestamp4><random4>` in `pre('validate')`), the `resolutionMinutes` virtual, compound/text indexes, and `resolvedAt` edge cases.
-* **Independently verified:** Confirmed `incidentKey` has `unique: true`, `resolutionMinutes` returns `null` without `resolvedAt`/`createdAt` and clamps sub-minute resolutions to `1`, and flagged follow-up hardening items (auto-setting/clearing `resolvedAt` on status transitions, validating `resolvedAt >= createdAt`, and adding a partial index on `resolvedAt` for `resolved` incidents).
-* **Outcome:** Documented the schema behavior and edge cases as known limitations/follow-ups without making unverified edits before submission.
+    * **How Code0 helped:** Audited `incidentKey` generation (`INC-<timestamp4><random4>` in `pre('validate')`), the `resolutionMinutes` virtual, compound/text indexes, and `resolvedAt` edge cases.
+    * **Independently verified:** Confirmed `incidentKey` has `unique: true`, `resolutionMinutes` returns `null` without `resolvedAt`/`createdAt` and clamps sub-minute resolutions to `1`, and flagged follow-up hardening items (auto-setting/clearing `resolvedAt` on status transitions, validating `resolvedAt >= createdAt`, and adding a partial index on `resolvedAt` for `resolved` incidents).
+    * **Outcome:** Documented the schema behavior and edge cases as known limitations/follow-ups without making unverified edits before submission.
 
 
 2. **Task 2 — Validation & Error Middleware Audit (`server/src/validators/`, `server/src/middleware/validateObjectId.js`, `server/src/middleware/errorHandler.js`)**
-* **How Code0 helped:** Traced invalid payloads (`400` via `AppError`), malformed ObjectIds (`400` via `validateObjectId.js` / Mongoose `CastError`), and missing-record handling (`errorHandler.js` only maps unmatched routes to `404` via `notFoundHandler`).
-* **Independently verified:** Confirmed `npm test` exercises validation, malformed ID, and missing-record cases, and noted that controllers must explicitly throw `AppError(..., 404)` when queries return `null` so missing documents do not degrade to `400`/`500`.
-* **Outcome:** Verified `400` error handling and logged explicit controller-level `404` checks as a follow-up hardening item.
+    * **How Code0 helped:** Traced invalid payloads (`400` via `AppError`), malformed ObjectIds (`400` via `validateObjectId.js` / Mongoose `CastError`), and missing-record handling (`errorHandler.js` only maps unmatched routes to `404` via `notFoundHandler`).
+    * **Independently verified:** Confirmed `npm test` exercises validation, malformed ID, and missing-record cases, and noted that controllers must explicitly throw `AppError(..., 404)` when queries return `null` so missing documents do not degrade to `400`/`500`.
+    * **Outcome:** Verified `400` error handling and logged explicit controller-level `404` checks as a follow-up hardening item.
 
 
 3. **Task 3 — React State, Filtering & Modal Sync Audit (`client/src/App.jsx`, `client/src/components/IncidentDetailModal.jsx`)**
-* **How Code0 helped:** Audited `loadData`, `handleUpdateIncident`, `handleAddTimeline`, and `handleDeleteRunbook` against backend runbook cleanup and modal state synchronization.
-* **Independently verified:** Confirmed timeline appends stay in sync via the server response, while identifying two follow-up state bugs to harden later: `selectedIncident.runbook` can stay populated in an open modal after deleting a linked runbook, and `loadData` lacks a refetch loading flag / request-ordering guard during rapid filter changes (plus resolving an incident out of an active filter leaves the modal open).
-* **Outcome:** Verified core UI flows manually and documented the state-sync/race fixes as post-submission follow-ups without unverified edits.
+    * **How Code0 helped:** Audited `loadData`, `handleUpdateIncident`, `handleAddTimeline`, and `handleDeleteRunbook` against backend runbook cleanup and modal state synchronization.
+    * **Independently verified:** Confirmed timeline appends stay in sync via the server response, while identifying two follow-up state bugs to harden later: `selectedIncident.runbook` can stay populated in an open modal after deleting a linked runbook, and `loadData` lacks a refetch loading flag / request-ordering guard during rapid filter changes (plus resolving an incident out of an active filter leaves the modal open).
+    * **Outcome:** Verified core UI flows manually and documented the state-sync/race fixes as post-submission follow-ups without unverified edits.
 
 
 4. **Task 4 — Integration Test Coverage & Harness Audit (`server/tests/setup.js`, `incidents.test.js`, `runbooks.test.js`, `stats.test.js`)**
-* **How Code0 helped:** Audited test-database lifecycle assumptions (`setupTestDB`, `clearTestDB`, `teardownTestDB`) and flagged untested failure paths such as `MongoMemoryServer` startup errors, duplicate-key/write-concern errors, and forced `500` responses in `errorHandler`.
-* **Independently verified:** Confirmed the existing integration suites cover happy paths, validation errors, runbook linking, and seed idempotency under `mongodb-memory-server`, while treating fault-injection tests as future CI hardening.
-* **Outcome:** Validated test-suite readiness without modifying test infrastructure right before submission.
+    * **How Code0 helped:** Audited test-database lifecycle assumptions (`setupTestDB`, `clearTestDB`, `teardownTestDB`) and flagged untested failure paths such as `MongoMemoryServer` startup errors, duplicate-key/write-concern errors, and forced `500` responses in `errorHandler`.
+    * **Independently verified:** Confirmed the existing integration suites cover happy paths, validation errors, runbook linking, and seed idempotency under `mongodb-memory-server`, while treating fault-injection tests as future CI hardening.
+    * **Outcome:** Validated test-suite readiness without modifying test infrastructure right before submission.
 
 
 
